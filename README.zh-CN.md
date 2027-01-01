@@ -2,11 +2,17 @@
 
 [English](src/QuickLook.Plugin.VideoPro/README.md) | **简体中文**
 
+[![Release](https://img.shields.io/github/v/release/Chenghao999/quicklook-video-pro?label=release&color=blue)](https://github.com/Chenghao999/quicklook-video-pro/releases)
+[![Downloads](https://img.shields.io/github/downloads/Chenghao999/quicklook-video-pro/total?label=downloads&color=brightgreen)](https://github.com/Chenghao999/quicklook-video-pro/releases)
+[![GitHub stars](https://img.shields.io/github/stars/Chenghao999/quicklook-video-pro.svg)](https://github.com/Chenghao999/quicklook-video-pro/stargazers)
+[![License](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![Build](https://github.com/Chenghao999/quicklook-video-pro/actions/workflows/build.yml/badge.svg)](https://github.com/Chenghao999/quicklook-video-pro/actions/workflows/build.yml)
+
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64%20%7C%20x86%20%7C%20ARM64-0078D6?logo=windows&logoColor=white)](https://learn.microsoft.com/windows/)
+[![UI languages](https://img.shields.io/badge/UI%20languages-29-blue)](README.md)
+
 **Video Pro** 是 Windows [QuickLook](https://github.com/QL-Win/QuickLook) 插件系列中的视频插件：[Photo Pro](https://github.com/Chenghao999/quicklook-photo-pro/blob/main/README.zh-CN.md) · **Video Pro** · [Audio Pro](https://github.com/Chenghao999/quicklook-audio-pro/blob/main/README.zh-CN.md)。
 
-[![License](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
-[![Host](https://img.shields.io/badge/host-QuickLook%204.6.0-blue)](https://github.com/QL-Win/QuickLook)
-[![Status](https://img.shields.io/badge/status-1.0.0-green)](https://github.com/Chenghao999/quicklook-photo-pro/releases)
 
 > **状态：首个测试版——基础播放可用。** Video Pro 使用 LibVLC（与 IINA / mpv 同类的 FFmpeg 级媒体引擎）播放视频，默认显示 MediaInfo 元数据面板，并支持倍速播放、视频帧直方图、GPS / 地理位置标签、音轨选择与外部字幕（SRT / ASS / SSA / VTT）。高级功能见[后续修改计划](src/QuickLook.Plugin.VideoPro/docs/ROADMAP.zh-CN.md)。
 

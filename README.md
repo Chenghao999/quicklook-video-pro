@@ -2,11 +2,17 @@
 
 **English** | [简体中文](src/QuickLook.Plugin.VideoPro/README.zh-CN.md)
 
+[![Release](https://img.shields.io/github/v/release/Chenghao999/quicklook-video-pro?label=release&color=blue)](https://github.com/Chenghao999/quicklook-video-pro/releases)
+[![Downloads](https://img.shields.io/github/downloads/Chenghao999/quicklook-video-pro/total?label=downloads&color=brightgreen)](https://github.com/Chenghao999/quicklook-video-pro/releases)
+[![GitHub stars](https://img.shields.io/github/stars/Chenghao999/quicklook-video-pro.svg)](https://github.com/Chenghao999/quicklook-video-pro/stargazers)
+[![License](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![Build](https://github.com/Chenghao999/quicklook-video-pro/actions/workflows/build.yml/badge.svg)](https://github.com/Chenghao999/quicklook-video-pro/actions/workflows/build.yml)
+
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64%20%7C%20x86%20%7C%20ARM64-0078D6?logo=windows&logoColor=white)](https://learn.microsoft.com/windows/)
+[![UI languages](https://img.shields.io/badge/UI%20languages-29-blue)](README.md)
+
 **Video Pro** is the video member of the QuickLook Pro plugin suite for [QuickLook](https://github.com/QL-Win/QuickLook) on Windows: [Photo Pro](https://github.com/Chenghao999/quicklook-photo-pro) · **Video Pro** · [Audio Pro](https://github.com/Chenghao999/quicklook-audio-pro).
 
-[![License](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
-[![Host](https://img.shields.io/badge/host-QuickLook%204.6.0-blue)](https://github.com/QL-Win/QuickLook)
-[![Status](https://img.shields.io/badge/status-1.0.0-green)](https://github.com/Chenghao999/quicklook-photo-pro/releases)
 
 > **Status: first beta — basic playback.** Video Pro plays videos with LibVLC (the FFmpeg-grade engine family used by IINA/mpv-style players), shows a MediaInfo metadata panel by default, and includes playback speed, a frame histogram, GPS/location tags, audio-track selection and external subtitle loading (SRT / ASS / SSA / VTT). Advanced features are still on the [roadmap](src/QuickLook.Plugin.VideoPro/docs/ROADMAP.md).
 
