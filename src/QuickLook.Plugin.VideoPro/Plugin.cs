@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Windows;
 using MediaPreview.Core;
@@ -16,10 +17,12 @@ namespace QuickLook.Plugin.VideoPro
     public sealed class Plugin : IViewer
     {
         private VideoProPanel _panel;
+        private SpherePanel _spherePanel;
+        private SphereMedia _sphereMedia;
 
         public int Priority
         {
-            get { return 20; }
+            get { return 31; }   // above Photo Pro (30) for 360° spherical video (.insv)
         }
 
         public void Init()
@@ -34,6 +37,17 @@ namespace QuickLook.Plugin.VideoPro
 
         public void Prepare(string path, ContextObject context)
         {
+            _sphereMedia = MediaDetector.Detect(path);
+            if (_sphereMedia != null)
+            {
+                context.Title = _sphereMedia.IsProxy
+                    ? Path.GetFileName(path) + " (preview: " + Path.GetFileName(_sphereMedia.SourcePath) + ")"
+                    : Path.GetFileName(path);
+                try { context.Theme = UiTheme.IsDark() ? QuickLook.Common.Plugin.Themes.Dark : QuickLook.Common.Plugin.Themes.Light; } catch { }
+                var area = SystemParameters.WorkArea;
+                context.PreferredSize = new Size(Math.Min(1280, area.Width * 0.8), Math.Min(800, area.Height * 0.8));
+                return;
+            }
             context.Title = Path.GetFileName(path);
             context.SetPreferredSizeFit(new Size(1280, 760), 0.85);
             context.TitlebarOverlap = false;
@@ -45,6 +59,16 @@ namespace QuickLook.Plugin.VideoPro
 
         public void View(string path, ContextObject context)
         {
+            if (_sphereMedia != null)
+            {
+                var sphere = new SpherePanel();
+                _spherePanel = sphere;
+                sphere.Finished += _ => context.IsBusy = false;
+                context.ViewerContent = sphere;
+                context.IsBusy = true;
+                sphere.Load(_sphereMedia);
+                return;
+            }
             _panel = new VideoProPanel(path, UiText.DetectLanguage());
             context.ViewerContent = _panel;
             context.Title = Path.GetFileName(path);
@@ -52,6 +76,12 @@ namespace QuickLook.Plugin.VideoPro
 
         public void Cleanup()
         {
+            if (_spherePanel != null)
+            {
+                try { _spherePanel.Dispose(); } catch { }
+            }
+            _spherePanel = null;
+            _sphereMedia = null;
             if (_panel != null)
             {
                 try { _panel.Dispose(); } catch { }

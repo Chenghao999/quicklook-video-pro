@@ -11,7 +11,7 @@
     <Nullable>disable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <PlatformTarget>AnyCPU</PlatformTarget>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <Product>Video Pro</Product>
     <Company>Chenghao Li</Company>
     <Description>Video metadata preview and playback for QuickLook (Windows). Work in progress.</Description>
@@ -36,6 +36,8 @@
   <ItemGroup>
     <!-- QuickLook.Common is provided by the host QuickLook.exe: compile against it, never ship it. -->
     <PackageReference Include="LibVLCSharp.WPF" Version="3.10.2" />
+    <!-- WebView2 for 360° spherical video (.insv), same SDK version as QuickLook's HTML viewer. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3912.50" />
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
     <PackageReference Include="QuickLook.Common" Version="4.6.0" ExcludeAssets="runtime" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
@@ -53,6 +55,7 @@
   <ItemGroup>
     <!-- Plugin UI translations (all 29 QuickLook languages); shipped next to the plugin DLL. -->
     <None Include="Translations.config" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="viewer\**\*" LinkBase="viewer" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
 </Project>
