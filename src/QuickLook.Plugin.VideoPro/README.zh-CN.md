@@ -6,7 +6,7 @@
 
 [![License](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 [![Host](https://img.shields.io/badge/host-QuickLook%204.6.0-blue)](https://github.com/QL-Win/QuickLook)
-[![Status](https://img.shields.io/badge/status-1.0.1-green)](https://github.com/Chenghao999/quicklook-photo-pro/releases)
+[![Status](https://img.shields.io/badge/status-1.0.2-green)](https://github.com/Chenghao999/quicklook-photo-pro/releases)
 
 > **状态：首个测试版——基础播放可用。** Video Pro 使用 LibVLC（与 IINA / mpv 同类的 FFmpeg 级媒体引擎）播放视频，默认显示 MediaInfo 元数据面板，并支持倍速播放、视频帧直方图、GPS / 地理位置标签、音轨选择与外部字幕（SRT / ASS / SSA / VTT）。高级功能见[后续修改计划](docs/ROADMAP.zh-CN.md)。
 
@@ -65,21 +65,21 @@
 - 跟随 QuickLook 应用主题（深 / 浅色，与 Photo Pro 相同的检测方式）
 - 多语言界面：`Translations.config` 覆盖 QuickLook 全部 29 种语言块，简体中文、繁體中文与 English 为维护语言
 - 设置通过 QuickLook 的 `SettingHelper` 按插件域保存
-- 安装包：`QuickLook.Plugin.VideoPro-1.0.1.qlplugin`（通过 QuickLook 插件安装器安装）
+- 安装包：`QuickLook.Plugin.VideoPro-1.0.2.qlplugin`（通过 QuickLook 插件安装器安装）
 
 ## 安装
 
-1. 打开 [Releases](https://github.com/Chenghao999/quicklook-photo-pro/releases)，下载 `QuickLook.Plugin.VideoPro-1.0.1.qlplugin`。
+1. 打开 [Releases](https://github.com/Chenghao999/quicklook-photo-pro/releases)，下载 `QuickLook.Plugin.VideoPro-1.0.2.qlplugin`。
 2. 通过 QuickLook 插件安装器安装，然后退出并重启 QuickLook。
 
-**手动安装**：把 `QuickLook.Plugin.VideoPro-1.0.1.zip` 解压到 QuickLook 插件目录（`%AppData%\pooi.moe\QuickLook\QuickLook.Plugin\QuickLook.Plugin.VideoPro\`，便携版为 `UserData\QuickLook.Plugin\QuickLook.Plugin.VideoPro\`），然后重启 QuickLook。
+**手动安装**：把 `QuickLook.Plugin.VideoPro-1.0.2.zip` 解压到 QuickLook 插件目录（`%AppData%\pooi.moe\QuickLook\QuickLook.Plugin\QuickLook.Plugin.VideoPro\`，便携版为 `UserData\QuickLook.Plugin\QuickLook.Plugin.VideoPro\`），然后重启 QuickLook。
 
 ## 构建与打包
 
 ```bash
 dotnet build src/QuickLook.Plugin.VideoPro/QuickLook.Plugin.VideoPro.csproj -c Release
 ./packaging/pack.sh --plugin video
-# → artifacts/QuickLook.Plugin.VideoPro-1.0.1.qlplugin 与 .zip
+# → artifacts/QuickLook.Plugin.VideoPro-1.0.2.qlplugin 与 .zip
 ```
 
 需要 .NET 8 SDK（见 `global.json`）。插件目标框架为 .NET Framework 4.6.2 WPF，面向 QuickLook 4.6.0。

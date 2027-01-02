@@ -39,6 +39,10 @@ namespace QuickLook.Plugin.VideoPro
         private Border _infoPanel;
         private StackPanel _infoStack;
         private TextBlock _placeholder;
+        private Border _subtitleBar;
+        private TextBlock _subtitleOverlay;
+        private IList<SubtitleCue> _externalCues = new List<SubtitleCue>();
+        private SubtitleFile _preferredSubtitle;
         private TextBlock _timeLabel;
         private TextBlock _titleLabel;
         private Button _playButton;
@@ -148,6 +152,30 @@ namespace QuickLook.Plugin.VideoPro
             });
 
             InitializePlayer();
+
+            _subtitleOverlay = new TextBlock
+            {
+                Foreground = Brushes.White,
+                FontSize = 22,
+                FontWeight = FontWeights.SemiBold,
+                TextAlignment = TextAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
+                TextTrimming = TextTrimming.None,
+            };
+            _subtitleBar = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(0xB0, 0, 0, 0)),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(14, 6, 14, 6),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Margin = new Thickness(24, 0, 24, 72),
+                MaxWidth = 1100,
+                Child = _subtitleOverlay,
+                IsHitTestVisible = false,
+                Visibility = Visibility.Collapsed,
+            };
+            stage.Children.Add(_subtitleBar);
         }
 
         private Grid _controls;
@@ -364,12 +392,9 @@ namespace QuickLook.Plugin.VideoPro
                 stage.Children.Insert(0, _videoView);
 
                 _media = new Media(_libvlc, _path, FromType.FromPath);
-                SubtitleFile preferred = SubtitleSidecar.Preferred(_externalSubtitles, _language);
-                if (preferred != null)
-                {
-                    _media.AddOption(":sub-file=" + preferred.Path);
-                    _externalSubtitleAdded = true;
-                }
+                _preferredSubtitle = SubtitleSidecar.Preferred(_externalSubtitles, _language);
+                _externalCues = new List<SubtitleCue>();
+                if (_subtitleBar != null) _subtitleBar.Visibility = Visibility.Collapsed;
                 _player.Play(_media);
                 _player.Volume = (int)_volume.Value;
                 ApplySpeed();
@@ -457,12 +482,9 @@ namespace QuickLook.Plugin.VideoPro
                 if (_player != null && _libvlc != null)
                 {
                     _media = new Media(_libvlc, path, FromType.FromPath);
-                    SubtitleFile preferred = SubtitleSidecar.Preferred(_externalSubtitles, _language);
-                    if (preferred != null)
-                    {
-                        _media.AddOption(":sub-file=" + preferred.Path);
-                        _externalSubtitleAdded = true;
-                    }
+                    _preferredSubtitle = SubtitleSidecar.Preferred(_externalSubtitles, _language);
+                    _externalCues = new List<SubtitleCue>();
+                    if (_subtitleBar != null) _subtitleBar.Visibility = Visibility.Collapsed;
                     _player.Play(_media);
                     _player.Volume = (int)_volume.Value;
                     ApplySpeed();
@@ -532,6 +554,7 @@ namespace QuickLook.Plugin.VideoPro
                 _syncingPosition = false;
             }
             UpdateTimeLabel(time);
+            UpdateSubtitleOverlay(time);
         }
 
         private void UpdateTimeLabel(long time = -1)
@@ -573,10 +596,12 @@ namespace QuickLook.Plugin.VideoPro
                     string name = string.IsNullOrEmpty(track.Name) ? _language.Get(LocKeys.Subtitles) + " " + track.Id : track.Name;
                     _subtitleBox.Items.Add(new ComboItem(name, track.Id, null));
                 }
-                // Preselect the external subtitle that was attached automatically, if any.
-                SubtitleFile preferred = SubtitleSidecar.Preferred(_externalSubtitles, _language);
+                // Preselect the preferred external subtitle (rendered by our own overlay, not LibVLC).
+                SubtitleFile preferred = _preferredSubtitle ?? SubtitleSidecar.Preferred(_externalSubtitles, _language);
                 _subtitleBox.SelectedIndex = preferred != null ? 1 + _externalSubtitles.IndexOf(preferred) : 0;
                 _syncingSubtitle = false;
+                if (preferred != null)
+                    LoadExternalSubtitle(preferred.Path);
 
                 _syncingAudio = true;
                 _audioBox.Items.Clear();
@@ -608,13 +633,52 @@ namespace QuickLook.Plugin.VideoPro
             try
             {
                 if (item.ExternalPath != null)
-                    _player.AddSlave(MediaSlaveType.Subtitle, new Uri(item.ExternalPath).AbsoluteUri, true);
-                else
-                    _player.SetSpu(item.Id);
+                {
+                    LoadExternalSubtitle(item.ExternalPath);
+                    _player.SetSpu(-1);
+                    return;
+                }
+                // Off (-1) or an embedded track: clear our external overlay and let LibVLC render embedded subtitles.
+                _externalCues = new List<SubtitleCue>();
+                if (_subtitleBar != null) _subtitleBar.Visibility = Visibility.Collapsed;
+                _player.SetSpu(item.Id);
             }
             catch (Exception)
             {
             }
+        }
+
+        private void LoadExternalSubtitle(string path)
+        {
+            try
+            {
+                _externalCues = SubtitleSidecar.ParseFile(path) ?? new List<SubtitleCue>();
+            }
+            catch (Exception)
+            {
+                _externalCues = new List<SubtitleCue>();
+            }
+        }
+
+        private void UpdateSubtitleOverlay(long timeMs)
+        {
+            if (_subtitleBar == null || _subtitleOverlay == null) return;
+            if (_externalCues == null || _externalCues.Count == 0)
+            {
+                if (_subtitleBar.Visibility != Visibility.Collapsed)
+                    _subtitleBar.Visibility = Visibility.Collapsed;
+                return;
+            }
+            string text = SubtitleSidecar.CueTextAt(_externalCues, TimeSpan.FromMilliseconds(Math.Max(0, timeMs)));
+            if (string.IsNullOrEmpty(text))
+            {
+                if (_subtitleBar.Visibility != Visibility.Collapsed)
+                    _subtitleBar.Visibility = Visibility.Collapsed;
+                return;
+            }
+            _subtitleOverlay.Text = text;
+            if (_subtitleBar.Visibility != Visibility.Visible)
+                _subtitleBar.Visibility = Visibility.Visible;
         }
 
         private void ApplyAudioTrack()

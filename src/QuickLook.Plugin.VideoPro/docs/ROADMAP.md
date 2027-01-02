@@ -45,6 +45,7 @@
 - [ ] HDR tone mapping, 8K and VFR files; AV1 / HEVC / VP9 refinement
 - [ ] 360° spherical video (`.insv`, `.lrv`) moved from Photo Pro once playback lands
 - [x] Next / previous video in the same folder (⏮/⏭ buttons, PageUp / PageDown)
+- [x] External subtitles rendered by our own styled overlay (font size 22, translucent dark bar, wrapped lines); embedded tracks still rendered by LibVLC
 - [ ] Subtitle vertical position / size / outline options
 
 ## P3 — Polish, localisation and consistency
