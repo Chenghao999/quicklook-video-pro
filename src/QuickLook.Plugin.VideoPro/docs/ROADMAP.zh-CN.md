@@ -43,7 +43,7 @@
 - [ ] 透明通道视频（Alpha/RGB 拼接 MP4 / MOV / M4V、腾讯 VAP 元数据）
 - [x] 进度条悬停缩略图（无窗口 LibVLC 视频回调提取，240×135 预览 + 时间标签）
 - [ ] HDR 色调映射、8K 与 VFR 文件；AV1 / HEVC / VP9 细节完善
-- [x] 360° 全景视频 `.insv` 已迁入 Video Pro（WebView2 + Photo Sphere Viewer，自 Photo Pro 迁移）；`.lrv` 代理支持后续补齐
+- [x] 360° 全景视频 `.insv` 与 `.lrv` 代理已迁入 Video Pro（WebView2 + Photo Sphere Viewer，自 Photo Pro 迁移）
 - [x] 同文件夹上一条 / 下一条视频切换（⏮/⏭ 按钮、PageUp / PageDown）
 - [x] 外部字幕由插件自绘样式层渲染（22 号字、半透明黑底条、自动换行）；内嵌字幕轨仍由 LibVLC 渲染
 - [ ] 字幕位置 / 字号 / 描边选项

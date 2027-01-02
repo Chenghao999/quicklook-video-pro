@@ -32,6 +32,14 @@ namespace QuickLook.Plugin.VideoPro
 
         public bool CanHandle(string path)
         {
+            // 360° spherical video: .insv is in MediaFormats; .lrv (Insta360 low-resolution proxy)
+            // is also handled here since it moved from Photo Pro.
+            if (!string.IsNullOrEmpty(path))
+            {
+                string extension = Path.GetExtension(path);
+                if (extension.Equals(".lrv", StringComparison.OrdinalIgnoreCase))
+                    return MediaDetector.Detect(path) != null;
+            }
             return MediaFormats.CanHandle(path, MediaKind.Video);
         }
 

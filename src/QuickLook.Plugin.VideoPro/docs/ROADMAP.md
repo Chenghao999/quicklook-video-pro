@@ -43,7 +43,7 @@
 - [ ] Transparent alpha videos (Alpha/RGB-split MP4 / MOV / M4V, Tencent VAP metadata)
 - [x] Seek-bar hover thumbnails (headless LibVLC video-callback extractor, 240×135 preview + time label)
 - [ ] HDR tone mapping, 8K and VFR files; AV1 / HEVC / VP9 refinement
-- [x] 360° spherical video `.insv` handled in Video Pro via WebView2 + Photo Sphere Viewer (migrated from Photo Pro); `.lrv` proxy support follows
+- [x] 360° spherical video `.insv` and `.lrv` proxy handled in Video Pro via WebView2 + Photo Sphere Viewer (migrated from Photo Pro)
 - [x] Next / previous video in the same folder (⏮/⏭ buttons, PageUp / PageDown)
 - [x] External subtitles rendered by our own styled overlay (font size 22, translucent dark bar, wrapped lines); embedded tracks still rendered by LibVLC
 - [ ] Subtitle vertical position / size / outline options
