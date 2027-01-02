@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -39,6 +40,12 @@ namespace QuickLook.Plugin.VideoPro
         private Border _infoPanel;
         private StackPanel _infoStack;
         private TextBlock _placeholder;
+        private ThumbnailExtractor _thumbs;
+        private Popup _thumbPopup;
+        private Image _thumbImage;
+        private TextBlock _thumbTimeLabel;
+        private DispatcherTimer _hoverTimer;
+        private long _hoverMs;
         private Border _subtitleBar;
         private TextBlock _subtitleOverlay;
         private IList<SubtitleCue> _externalCues = new List<SubtitleCue>();
@@ -213,6 +220,33 @@ namespace QuickLook.Plugin.VideoPro
             {
                 if (_syncingPosition || _player == null || _lengthMs <= 0) return;
                 _player.Time = (long)(_position.Value / 1000.0 * _lengthMs);
+            };
+            _position.MouseMove += OnPositionMouseMove;
+            _position.MouseLeave += OnPositionMouseLeave;
+            _hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
+            _hoverTimer.Tick += (s, e) => { _hoverTimer.Stop(); RequestHoverThumb(); };
+            _thumbImage = new Image { Width = 240, Height = 135, Stretch = Stretch.Uniform };
+            _thumbTimeLabel = new TextBlock { Foreground = Brushes.White, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 3, 0, 0) };
+            var thumbStack = new StackPanel();
+            thumbStack.Children.Add(_thumbImage);
+            thumbStack.Children.Add(_thumbTimeLabel);
+            _thumbPopup = new Popup
+            {
+                PlacementTarget = _position,
+                Placement = PlacementMode.Top,
+                AllowsTransparency = true,
+                StaysOpen = true,
+                IsHitTestVisible = false,
+                VerticalOffset = -8,
+                Child = new Border
+                {
+                    Background = new SolidColorBrush(Color.FromArgb(0xEE, 0x10, 0x10, 0x14)),
+                    BorderBrush = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF)),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(6),
+                    Padding = new Thickness(4, 4, 4, 2),
+                    Child = thumbStack,
+                },
             };
             SetColumn(_position, 2);
             grid.Children.Add(_position);
@@ -462,6 +496,8 @@ namespace QuickLook.Plugin.VideoPro
             _placeholder.Text = _language.Get(LocKeys.Loading);
             _placeholder.Visibility = Visibility.Visible;
             _histogram.Set(new double[64], new double[64], new double[64], new double[64]);
+            if (_thumbPopup != null) _thumbPopup.IsOpen = false;
+            if (_thumbImage != null) _thumbImage.Source = null;
             ShowPlaceholderInfo(Path.GetFileName(path));
             VideoInfo.PhotoLanguageOverride = _language.IsTraditionalChinese ? global::QuickLookPro.Geo.GeoLanguage.ChineseTraditional
                 : _language.IsSimplifiedChinese ? global::QuickLookPro.Geo.GeoLanguage.Chinese
@@ -829,6 +865,39 @@ namespace QuickLook.Plugin.VideoPro
             _speedBox.SelectedIndex = index;
         }
 
+        private void OnPositionMouseMove(object sender, MouseEventArgs e)
+        {
+            if (_lengthMs <= 0 || _position == null) return;
+            double x = e.GetPosition(_position).X;
+            double width = Math.Max(1, _position.ActualWidth);
+            double ratio = Math.Max(0, Math.Min(1, x / width));
+            _hoverMs = (long)(ratio * _lengthMs);
+            _thumbTimeLabel.Text = FormatTime(_hoverMs);
+            _thumbPopup.HorizontalOffset = x - 128;
+            _thumbPopup.IsOpen = true;
+            _hoverTimer.Stop();
+            _hoverTimer.Start();
+        }
+
+        private void OnPositionMouseLeave(object sender, MouseEventArgs e)
+        {
+            if (_hoverTimer != null) _hoverTimer.Stop();
+            if (_thumbPopup != null) _thumbPopup.IsOpen = false;
+        }
+
+        private void RequestHoverThumb()
+        {
+            if (_lengthMs <= 0 || string.IsNullOrEmpty(_path)) return;
+            if (_thumbs == null)
+                _thumbs = new ThumbnailExtractor();
+            long timeMs = _hoverMs;
+            _thumbs.Request(_path, timeMs, bitmap => Dispatcher.BeginInvoke((Action)(() =>
+            {
+                if (_disposed || _thumbPopup == null || !_thumbPopup.IsOpen) return;
+                _thumbImage.Source = bitmap;
+            })));
+        }
+
         private void StyleControl(Control control)
         {
             control.Foreground = _textBrush;
@@ -875,6 +944,10 @@ namespace QuickLook.Plugin.VideoPro
         {
             if (_disposed) return;
             _disposed = true;
+            try { if (_hoverTimer != null) _hoverTimer.Stop(); } catch (Exception) { }
+            try { if (_thumbPopup != null) _thumbPopup.IsOpen = false; } catch (Exception) { }
+            try { if (_thumbs != null) _thumbs.Dispose(); } catch (Exception) { }
+            _thumbs = null;
             try { if (_snapshotTimer != null) _snapshotTimer.Stop(); } catch (Exception) { }
             try { if (_player != null) { _player.SnapshotTaken -= OnSnapshotTaken; _player.Stop(); } } catch (Exception) { }
             try { if (_media != null) _media.Dispose(); } catch (Exception) { }

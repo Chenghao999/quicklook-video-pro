@@ -41,7 +41,7 @@
 - [ ] **LUT support**: load `.cube` (3D) and 1D LUT files, preview them live over the playing video, adjust LUT intensity (0–100%), pick from a list and remember the last LUT
 
 - [ ] Transparent alpha videos (Alpha/RGB-split MP4 / MOV / M4V, Tencent VAP metadata)
-- [ ] Hover thumbnails on the seek bar and picture-follows-seek (as in VideoConMiniaturas)
+- [x] Seek-bar hover thumbnails (headless LibVLC video-callback extractor, 240×135 preview + time label)
 - [ ] HDR tone mapping, 8K and VFR files; AV1 / HEVC / VP9 refinement
 - [x] 360° spherical video `.insv` handled in Video Pro via WebView2 + Photo Sphere Viewer (migrated from Photo Pro); `.lrv` proxy support follows
 - [x] Next / previous video in the same folder (⏮/⏭ buttons, PageUp / PageDown)

@@ -41,7 +41,7 @@
 - [ ] **LUT 套用**：支持加载 `.cube`（3D）与 1D LUT 文件，在视频播放时实时预览套用效果，可调强度（0–100%），支持列表选择并记住上次使用的 LUT
 
 - [ ] 透明通道视频（Alpha/RGB 拼接 MP4 / MOV / M4V、腾讯 VAP 元数据）
-- [ ] 进度条悬停缩略图与拖动实时预览（参考 VideoConMiniaturas）
+- [x] 进度条悬停缩略图（无窗口 LibVLC 视频回调提取，240×135 预览 + 时间标签）
 - [ ] HDR 色调映射、8K 与 VFR 文件；AV1 / HEVC / VP9 细节完善
 - [x] 360° 全景视频 `.insv` 已迁入 Video Pro（WebView2 + Photo Sphere Viewer，自 Photo Pro 迁移）；`.lrv` 代理支持后续补齐
 - [x] 同文件夹上一条 / 下一条视频切换（⏮/⏭ 按钮、PageUp / PageDown）
