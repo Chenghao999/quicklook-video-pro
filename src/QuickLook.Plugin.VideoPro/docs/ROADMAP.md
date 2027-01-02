@@ -44,7 +44,7 @@
 - [ ] Hover thumbnails on the seek bar and picture-follows-seek (as in VideoConMiniaturas)
 - [ ] HDR tone mapping, 8K and VFR files; AV1 / HEVC / VP9 refinement
 - [ ] 360° spherical video (`.insv`, `.lrv`) moved from Photo Pro once playback lands
-- [ ] Next / previous file navigation in the same folder (as in PlaylistNav)
+- [x] Next / previous video in the same folder (⏮/⏭ buttons, PageUp / PageDown)
 - [ ] Subtitle vertical position / size / outline options
 
 ## P3 — Polish, localisation and consistency

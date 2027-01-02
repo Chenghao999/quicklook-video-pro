@@ -24,9 +24,12 @@ namespace QuickLook.Plugin.VideoPro
     /// </summary>
     public sealed class VideoProPanel : Grid, IDisposable
     {
-        private readonly string _path;
+        private string _path;
         private readonly UiLanguage _language;
-        private readonly IList<SubtitleFile> _externalSubtitles;
+        private IList<SubtitleFile> _externalSubtitles;
+        private readonly List<string> _playlist = new List<string>();
+        private int _playlistIndex = -1;
+        private TextBlock _fileLabel;
 
         private LibVLC _libvlc;
         private LibVLCSharp.Shared.MediaPlayer _player;
@@ -79,6 +82,7 @@ namespace QuickLook.Plugin.VideoPro
             _language = language ?? UiLanguage.English;
             _panelVisible = PluginSettings.ShowInfoPanel;
             _externalSubtitles = SubtitleSidecar.Discover(path) ?? new List<SubtitleFile>();
+            BuildPlaylist(path);
 
             bool dark = UiTheme.IsDark();
             _textBrush = dark ? DarkText : LightText;
@@ -220,10 +224,20 @@ namespace QuickLook.Plugin.VideoPro
             var infoButton = SmallButton("ℹ");
             infoButton.ToolTip = _language.Get(LocKeys.VideoInfo);
             infoButton.Click += (s, e) => ToggleInfoPanel();
-            SetColumn(infoButton, 7);
-            grid.Children.Add(infoButton);
+            var prevButton = SmallButton("⏮");
+            prevButton.ToolTip = _language.Get("T0031");
+            prevButton.Click += (s, e) => StepFile(-1);
+            var nextButton = SmallButton("⏭");
+            nextButton.ToolTip = _language.Get("T0032");
+            nextButton.Click += (s, e) => StepFile(1);
+            var trailing = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            trailing.Children.Add(prevButton);
+            trailing.Children.Add(infoButton);
+            trailing.Children.Add(nextButton);
+            SetColumn(trailing, 7);
+            grid.Children.Add(trailing);
 
-            foreach (Control control in new Control[] { _playButton, infoButton, _speedBox, _subtitleBox, _audioBox, _position, _volume })
+            foreach (Control control in new Control[] { _playButton, prevButton, infoButton, nextButton, _speedBox, _subtitleBox, _audioBox, _position, _volume })
                 StyleControl(control);
             _titleLabel.Foreground = _accentBrush;
             _titleLabel.FontSize = 20;
@@ -259,6 +273,7 @@ namespace QuickLook.Plugin.VideoPro
             };
             var header = new StackPanel();
             header.Children.Add(_titleLabel);
+            _fileLabel = fileLabel;
             header.Children.Add(fileLabel);
             header.Children.Add(new TextBlock
             {
@@ -362,6 +377,97 @@ namespace QuickLook.Plugin.VideoPro
                 _snapshotTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
                 _snapshotTimer.Tick += (s, e) => RequestSnapshot();
                 _snapshotTimer.Start();
+            }
+            catch (Exception)
+            {
+                ShowError(_language.Get(LocKeys.Error));
+            }
+        }
+
+        private void BuildPlaylist(string path)
+        {
+            _playlist.Clear();
+            try
+            {
+                string folder = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
+                {
+                    foreach (string file in Directory.GetFiles(folder))
+                    {
+                        if (MediaFormats.IsVideo(file))
+                            _playlist.Add(file);
+                    }
+                    _playlist.Sort(StringComparer.OrdinalIgnoreCase);
+                }
+            }
+            catch (Exception) { }
+            if (_playlist.Count == 0)
+                _playlist.Add(path);
+            _playlistIndex = _playlist.FindIndex(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+            if (_playlistIndex < 0)
+            {
+                _playlist.Add(path);
+                _playlistIndex = _playlist.Count - 1;
+            }
+        }
+
+        private void StepFile(int delta)
+        {
+            if (_playlist.Count < 2) return;
+            int index = (_playlistIndex + delta + _playlist.Count) % _playlist.Count;
+            OpenFile(_playlist[index]);
+        }
+
+        private void OpenFile(string path)
+        {
+            if (string.Equals(path, _path, StringComparison.OrdinalIgnoreCase)) return;
+            _path = path;
+            _playlistIndex = Math.Max(0, _playlist.FindIndex(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase)));
+            _externalSubtitles = SubtitleSidecar.Discover(path) ?? new List<SubtitleFile>();
+            _tracksLoaded = false;
+            _lengthMs = 0;
+            _frameSeconds = 1.0 / 30.0;
+            if (_fileLabel != null) _fileLabel.Text = Path.GetFileName(path);
+            _titleLabel.Text = "Video Pro";
+            try { Window.GetWindow(this).Title = Path.GetFileName(path); } catch (Exception) { }
+            _syncingPosition = true; _position.Value = 0; _syncingPosition = false;
+            _timeLabel.Text = "0:00 / 0:00";
+            _syncingSubtitle = true; _subtitleBox.Items.Clear(); _syncingSubtitle = false;
+            _syncingAudio = true; _audioBox.Items.Clear(); _syncingAudio = false;
+            _placeholder.Text = _language.Get(LocKeys.Loading);
+            _placeholder.Visibility = Visibility.Visible;
+            _histogram.Set(new double[64], new double[64], new double[64], new double[64]);
+            ShowPlaceholderInfo(Path.GetFileName(path));
+            VideoInfo.PhotoLanguageOverride = _language.IsTraditionalChinese ? global::QuickLookPro.Geo.GeoLanguage.ChineseTraditional
+                : _language.IsSimplifiedChinese ? global::QuickLookPro.Geo.GeoLanguage.Chinese
+                : global::QuickLookPro.Geo.GeoLanguage.English;
+            Task.Run(() =>
+            {
+                VideoInfo info = VideoInfo.Read(path);
+                Dispatcher.BeginInvoke((Action)(() =>
+                {
+                    if (_disposed || !string.Equals(path, _path, StringComparison.OrdinalIgnoreCase)) return;
+                    PopulateInfo(info);
+                }));
+            });
+            try
+            {
+                if (_player != null) _player.Stop();
+                if (_media != null) { _media.Dispose(); _media = null; }
+                if (_player != null && _libvlc != null)
+                {
+                    _media = new Media(_libvlc, path, FromType.FromPath);
+                    SubtitleFile preferred = SubtitleSidecar.Preferred(_externalSubtitles, _language);
+                    if (preferred != null)
+                    {
+                        _media.AddOption(":sub-file=" + preferred.Path);
+                        _externalSubtitleAdded = true;
+                    }
+                    _player.Play(_media);
+                    _player.Volume = (int)_volume.Value;
+                    ApplySpeed();
+                    _placeholder.Visibility = Visibility.Visible;
+                }
             }
             catch (Exception)
             {
@@ -622,6 +728,14 @@ namespace QuickLook.Plugin.VideoPro
                     break;
                 case Key.Down:
                     _volume.Value = Math.Max(0, _volume.Value - 5);
+                    e.Handled = true;
+                    break;
+                case Key.PageUp:
+                    StepFile(-1);
+                    e.Handled = true;
+                    break;
+                case Key.PageDown:
+                    StepFile(1);
                     e.Handled = true;
                     break;
                 case Key.OemOpenBrackets:

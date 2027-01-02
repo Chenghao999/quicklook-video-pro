@@ -44,7 +44,7 @@
 - [ ] 进度条悬停缩略图与拖动实时预览（参考 VideoConMiniaturas）
 - [ ] HDR 色调映射、8K 与 VFR 文件；AV1 / HEVC / VP9 细节完善
 - [ ] 播放功能完成后从 Photo Pro 迁入 360° 全景视频（`.insv`、`.lrv`）
-- [ ] 同文件夹上一张 / 下一张切换（参考 PlaylistNav）
+- [x] 同文件夹上一条 / 下一条视频切换（⏮/⏭ 按钮、PageUp / PageDown）
 - [ ] 字幕位置 / 字号 / 描边选项
 
 ## P3 — 打磨、多语言与一致性
