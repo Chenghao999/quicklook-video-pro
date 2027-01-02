@@ -68,6 +68,9 @@ namespace QuickLook.Plugin.VideoPro
 
         private Brush _textBrush;
         private Brush _mutedBrush;
+        private Brush _accentBrush;
+        private Brush _controlBrush;
+        private Brush _borderBrush;
 
         public VideoProPanel(string path, UiLanguage language)
         {
@@ -79,6 +82,9 @@ namespace QuickLook.Plugin.VideoPro
             bool dark = UiTheme.IsDark();
             _textBrush = dark ? DarkText : LightText;
             _mutedBrush = dark ? DarkMuted : LightMuted;
+            _accentBrush = dark ? Accent : Freeze(Color.FromRgb(0x9A, 0x7B, 0x16));
+            _controlBrush = dark ? Freeze(Color.FromRgb(0x24, 0x24, 0x2B)) : Freeze(Color.FromRgb(0xE4, 0xDF, 0xD4));
+            _borderBrush = dark ? Freeze(Color.FromRgb(0x3A, 0x3A, 0x42)) : Freeze(Color.FromRgb(0xC9, 0xC3, 0xB6));
             Background = dark ? DarkBackground : LightBackground;
 
             ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -211,6 +217,10 @@ namespace QuickLook.Plugin.VideoPro
             SetColumn(infoButton, 7);
             grid.Children.Add(infoButton);
 
+            foreach (Control control in new Control[] { _playButton, infoButton, _speedBox, _subtitleBox, _audioBox, _position, _volume })
+                StyleControl(control);
+            _titleLabel.Foreground = _accentBrush;
+            _titleLabel.FontSize = 20;
             return grid;
         }
 
@@ -279,8 +289,7 @@ namespace QuickLook.Plugin.VideoPro
         {
             _infoStack.Children.Clear();
             AddInfoLine(_language.Get(LocKeys.File), Path.GetFileName(_path));
-            foreach (KeyValuePair<string, string> line in info.Lines(_language.Get("T0001").Length > 0 ? _language.Get(LocKeys.VideoInfo) : "Format",
-                _language.Get(LocKeys.Location), _language.Get(LocKeys.AudioTrack), _language.Get(LocKeys.Subtitles)))
+            foreach (KeyValuePair<string, string> line in info.Lines(_language))
             {
                 AddInfoLine(line.Key, line.Value);
             }
@@ -608,6 +617,28 @@ namespace QuickLook.Plugin.VideoPro
         {
             int index = Math.Max(0, Math.Min(_speedBox.Items.Count - 1, _speedBox.SelectedIndex + delta));
             _speedBox.SelectedIndex = index;
+        }
+
+        private void StyleControl(Control control)
+        {
+            control.Foreground = _textBrush;
+            control.Background = _controlBrush;
+            control.BorderBrush = _borderBrush;
+            control.FontSize = 12.5;
+            if (control is ComboBox combo)
+                combo.BorderThickness = new Thickness(1);
+            if (control is Slider slider)
+            {
+                slider.Foreground = _accentBrush;
+                slider.Background = _controlBrush;
+            }
+            if (control is Button button)
+            {
+                button.BorderThickness = new Thickness(1);
+                button.Background = _controlBrush;
+                button.Foreground = _accentBrush;
+                button.FontWeight = FontWeights.SemiBold;
+            }
         }
 
         private static Button SmallButton(string text)

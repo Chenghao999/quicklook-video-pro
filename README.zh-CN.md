@@ -71,21 +71,21 @@
 - 跟随 QuickLook 应用主题（深 / 浅色，与 Photo Pro 相同的检测方式）
 - 多语言界面：`Translations.config` 覆盖 QuickLook 全部 29 种语言块，简体中文、繁體中文与 English 为维护语言
 - 设置通过 QuickLook 的 `SettingHelper` 按插件域保存
-- 安装包：`QuickLook.Plugin.VideoPro-1.0.0.qlplugin`（通过 QuickLook 插件安装器安装）
+- 安装包：`QuickLook.Plugin.VideoPro-1.0.1.qlplugin`（通过 QuickLook 插件安装器安装）
 
 ## 安装
 
-1. 打开 [Releases](https://github.com/Chenghao999/quicklook-photo-pro/releases)，下载 `QuickLook.Plugin.VideoPro-1.0.0.qlplugin`。
+1. 打开 [Releases](https://github.com/Chenghao999/quicklook-photo-pro/releases)，下载 `QuickLook.Plugin.VideoPro-1.0.1.qlplugin`。
 2. 通过 QuickLook 插件安装器安装，然后退出并重启 QuickLook。
 
-**手动安装**：把 `QuickLook.Plugin.VideoPro-1.0.0.zip` 解压到 QuickLook 插件目录（`%AppData%\pooi.moe\QuickLook\QuickLook.Plugin\QuickLook.Plugin.VideoPro\`，便携版为 `UserData\QuickLook.Plugin\QuickLook.Plugin.VideoPro\`），然后重启 QuickLook。
+**手动安装**：把 `QuickLook.Plugin.VideoPro-1.0.1.zip` 解压到 QuickLook 插件目录（`%AppData%\pooi.moe\QuickLook\QuickLook.Plugin\QuickLook.Plugin.VideoPro\`，便携版为 `UserData\QuickLook.Plugin\QuickLook.Plugin.VideoPro\`），然后重启 QuickLook。
 
 ## 构建与打包
 
 ```bash
 dotnet build src/QuickLook.Plugin.VideoPro/QuickLook.Plugin.VideoPro.csproj -c Release
 ./packaging/pack.sh --plugin video
-# → artifacts/QuickLook.Plugin.VideoPro-1.0.0.qlplugin 与 .zip
+# → artifacts/QuickLook.Plugin.VideoPro-1.0.1.qlplugin 与 .zip
 ```
 
 需要 .NET 8 SDK（见 `global.json`）。插件目标框架为 .NET Framework 4.6.2 WPF，面向 QuickLook 4.6.0。

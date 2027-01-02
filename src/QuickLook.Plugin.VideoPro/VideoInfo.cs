@@ -145,35 +145,35 @@ namespace QuickLook.Plugin.VideoPro
             return info;
         }
 
-        public List<KeyValuePair<string, string>> Lines(string languageTitle, string locationLabel, string audioLabel, string subtitleLabel)
+        public List<KeyValuePair<string, string>> Lines(MediaPreview.Core.UiLanguage language)
         {
             var list = new List<KeyValuePair<string, string>>
             {
-                new KeyValuePair<string, string>(languageTitle, Format),
-                new KeyValuePair<string, string>("Duration", Duration),
-                new KeyValuePair<string, string>(locationLabel, Location),
-                new KeyValuePair<string, string>("File size", FileSize),
-                new KeyValuePair<string, string>("Bitrate", OverallBitRate),
-                new KeyValuePair<string, string>("Video", VideoCodec),
-                new KeyValuePair<string, string>("Resolution", Resolution),
-                new KeyValuePair<string, string>("Frame rate", FrameRate),
-                new KeyValuePair<string, string>("Video bitrate", VideoBitRate),
-                new KeyValuePair<string, string>("Bit depth", BitDepth),
-                new KeyValuePair<string, string>("Color", ColorSpace),
-                new KeyValuePair<string, string>("HDR", Hdr),
-                new KeyValuePair<string, string>("Rotation", Rotation),
-                new KeyValuePair<string, string>("Created", CreationTime),
+                new KeyValuePair<string, string>(language.Get("T0017"), Format),
+                new KeyValuePair<string, string>(language.Get("T0018"), Duration),
+                new KeyValuePair<string, string>(language.Get(LocKeys.Location), Location),
+                new KeyValuePair<string, string>(language.Get("T0020"), FileSize),
+                new KeyValuePair<string, string>(language.Get("T0021"), OverallBitRate),
+                new KeyValuePair<string, string>(language.Get("T0022"), VideoCodec),
+                new KeyValuePair<string, string>(language.Get("T0023"), Resolution),
+                new KeyValuePair<string, string>(language.Get("T0024"), FrameRate),
+                new KeyValuePair<string, string>(language.Get("T0025"), VideoBitRate),
+                new KeyValuePair<string, string>(language.Get("T0026"), BitDepth),
+                new KeyValuePair<string, string>(language.Get("T0027"), ColorSpace),
+                new KeyValuePair<string, string>(language.Get("T0028"), Hdr),
+                new KeyValuePair<string, string>(language.Get("T0029"), Rotation),
+                new KeyValuePair<string, string>(language.Get("T0030"), CreationTime),
             };
             if (AudioTracks.Count == 0)
-                list.Add(new KeyValuePair<string, string>(audioLabel, "—"));
+                list.Add(new KeyValuePair<string, string>(language.Get(LocKeys.AudioTrack), "—"));
             else
                 for (int i = 0; i < AudioTracks.Count; i++)
-                    list.Add(new KeyValuePair<string, string>(audioLabel + " " + (i + 1), AudioTracks[i]));
+                    list.Add(new KeyValuePair<string, string>(language.Get(LocKeys.AudioTrack) + " " + (i + 1), AudioTracks[i]));
             if (SubtitleTracks.Count == 0)
-                list.Add(new KeyValuePair<string, string>(subtitleLabel, "—"));
+                list.Add(new KeyValuePair<string, string>(language.Get(LocKeys.Subtitles), "—"));
             else
                 for (int i = 0; i < SubtitleTracks.Count; i++)
-                    list.Add(new KeyValuePair<string, string>(subtitleLabel + " " + (i + 1), SubtitleTracks[i]));
+                    list.Add(new KeyValuePair<string, string>(language.Get(LocKeys.Subtitles) + " " + (i + 1), SubtitleTracks[i]));
             return list;
         }
 
