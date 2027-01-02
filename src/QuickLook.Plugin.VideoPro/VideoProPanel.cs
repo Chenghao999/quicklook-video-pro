@@ -184,10 +184,11 @@ namespace QuickLook.Plugin.VideoPro
             SetColumn(_position, 2);
             grid.Children.Add(_position);
 
-            _speedBox = new ComboBox { Width = 76, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-            foreach (string speed in new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×", "3×", "4×" })
+            // Presets 0.5× / 1× / 1.5× / 2× / 3×; editable so a custom speed such as 1.75 or 2.5× can be typed.
+            _speedBox = new ComboBox { Width = 84, IsEditable = true, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = _language.Get(LocKeys.Speed) };
+            foreach (string speed in new[] { "0.5×", "1×", "1.5×", "2×", "3×" })
                 _speedBox.Items.Add(speed);
-            _speedBox.SelectedIndex = 2;
+            _speedBox.Text = "1×";
             _speedBox.SelectionChanged += (s, e) => ApplySpeed();
             SetColumn(_speedBox, 3);
             grid.Children.Add(_speedBox);
@@ -385,7 +386,7 @@ namespace QuickLook.Plugin.VideoPro
         private void ApplySpeed()
         {
             if (_speedBox == null || _player == null) return;
-            string text = (_speedBox.SelectedItem as string ?? "1×").Replace("×", string.Empty);
+            string text = (_speedBox.Text ?? _speedBox.SelectedItem as string ?? "1×").Replace("×", string.Empty).Replace("x", string.Empty).Replace("X", string.Empty).Trim();
             double rate;
             if (!double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out rate) || rate <= 0)
                 rate = 1.0;
