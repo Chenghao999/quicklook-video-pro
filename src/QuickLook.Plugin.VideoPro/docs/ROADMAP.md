@@ -16,7 +16,7 @@
 - [x] Play video inside QuickLook with the system / bundled decoders; graceful fallback when decoding fails
 - [x] **Playback speed** (倍速播放): 0.5× – 4×, slow motion and fast-forward, reset to 1×
 - [x] Play / pause, seek bar with picture-follows-seek preview, volume / mute
-- [ ] Frame-step forward / backward and time display
+- [x] Frame-step forward / backward (`[` / `]`) and time display
 - [x] Keyboard shortcuts consistent with Photo Pro (Space, arrow keys, `H` for the info panel)
 
 ### Metadata panel (shown by default)
@@ -37,6 +37,8 @@
 - [ ] Result caching so reopening the same video is immediate
 
 ## P2 — Format depth and playback enhancements
+
+- [ ] **LUT support**: load `.cube` (3D) and 1D LUT files, preview them live over the playing video, adjust LUT intensity (0–100%), pick from a list and remember the last LUT
 
 - [ ] Transparent alpha videos (Alpha/RGB-split MP4 / MOV / M4V, Tencent VAP metadata)
 - [ ] Hover thumbnails on the seek bar and picture-follows-seek (as in VideoConMiniaturas)

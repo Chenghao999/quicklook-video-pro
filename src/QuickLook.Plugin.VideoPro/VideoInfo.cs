@@ -22,6 +22,7 @@ namespace QuickLook.Plugin.VideoPro
         public string VideoCodec = "—";
         public string Resolution = "—";
         public string FrameRate = "—";
+        public double FrameRateValue;
         public string VideoBitRate = "—";
         public string BitDepth = "—";
         public string ColorSpace = "—";
@@ -97,6 +98,9 @@ namespace QuickLook.Plugin.VideoPro
                         info.Resolution = string.IsNullOrEmpty(width) || string.IsNullOrEmpty(height) ? "—" : width + " × " + height;
                         string fps = media.Get(StreamKind.Video, 0, "FrameRate");
                         info.FrameRate = string.IsNullOrEmpty(fps) ? "—" : fps + " fps";
+                        double fpsValue;
+                        if (double.TryParse(fps, NumberStyles.Float, CultureInfo.InvariantCulture, out fpsValue) && fpsValue > 0)
+                            info.FrameRateValue = fpsValue;
                         info.VideoBitRate = FormatRate(media.Get(StreamKind.Video, 0, "BitRate"));
                         string depth = media.Get(StreamKind.Video, 0, "BitDepth");
                         info.BitDepth = string.IsNullOrEmpty(depth) ? "—" : depth + " bit";

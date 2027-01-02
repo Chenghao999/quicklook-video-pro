@@ -47,6 +47,7 @@ namespace QuickLook.Plugin.VideoPro
         private HistogramView _histogram;
 
         private long _lengthMs;
+        private double _frameSeconds = 1.0 / 30.0;
         private double _rate = 1.0;
         private bool _syncingPosition;
         private bool _panelVisible;
@@ -188,8 +189,10 @@ namespace QuickLook.Plugin.VideoPro
             _speedBox = new ComboBox { Width = 84, IsEditable = true, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = _language.Get(LocKeys.Speed) };
             foreach (string speed in new[] { "0.5×", "1×", "1.5×", "2×", "3×" })
                 _speedBox.Items.Add(speed);
-            _speedBox.Text = "1×";
+            _speedBox.Text = PluginSettings.PlaybackRate.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + "×";
             _speedBox.SelectionChanged += (s, e) => ApplySpeed();
+            _speedBox.KeyDown += (s, e) => { if (e.Key == Key.Enter) { ApplySpeed(); e.Handled = true; } };
+            _speedBox.LostKeyboardFocus += (s, e) => ApplySpeed();
             SetColumn(_speedBox, 3);
             grid.Children.Add(_speedBox);
 
@@ -203,11 +206,13 @@ namespace QuickLook.Plugin.VideoPro
             SetColumn(_audioBox, 5);
             grid.Children.Add(_audioBox);
 
-            _volume = new Slider { Minimum = 0, Maximum = 100, Value = 80, Width = 74, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+            _volume = new Slider { Minimum = 0, Maximum = 100, Value = PluginSettings.Volume, Width = 74, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
             _volume.ValueChanged += (s, e) =>
             {
+                int volume = (int)_volume.Value;
                 if (_player != null)
-                    _player.Volume = (int)_volume.Value;
+                    _player.Volume = volume;
+                PluginSettings.SetVolume(volume);
             };
             SetColumn(_volume, 6);
             grid.Children.Add(_volume);
@@ -288,6 +293,8 @@ namespace QuickLook.Plugin.VideoPro
 
         private void PopulateInfo(VideoInfo info)
         {
+            if (info.FrameRateValue > 0)
+                _frameSeconds = 1.0 / info.FrameRateValue;
             _infoStack.Children.Clear();
             AddInfoLine(_language.Get(LocKeys.File), Path.GetFileName(_path));
             foreach (KeyValuePair<string, string> line in info.Lines(_language))
@@ -392,6 +399,22 @@ namespace QuickLook.Plugin.VideoPro
                 rate = 1.0;
             _rate = rate;
             try { _player.SetRate((float)rate); } catch (Exception) { }
+            PluginSettings.SetPlaybackRate(rate);
+        }
+
+        private void StepFrame(int direction)
+        {
+            if (_player == null) return;
+            try
+            {
+                _player.SetPause(true);
+                long step = Math.Max(1L, (long)Math.Round(_frameSeconds * 1000.0));
+                long target = _player.Time + direction * step;
+                if (target < 0) target = 0;
+                if (_lengthMs > 0 && target > _lengthMs) target = _lengthMs;
+                _player.Time = target;
+            }
+            catch (Exception) { }
         }
 
         private void OnTimeChanged(long time)
@@ -599,6 +622,14 @@ namespace QuickLook.Plugin.VideoPro
                     break;
                 case Key.Down:
                     _volume.Value = Math.Max(0, _volume.Value - 5);
+                    e.Handled = true;
+                    break;
+                case Key.OemOpenBrackets:
+                    StepFrame(-1);
+                    e.Handled = true;
+                    break;
+                case Key.OemCloseBrackets:
+                    StepFrame(1);
                     e.Handled = true;
                     break;
                 case Key.OemPlus:
