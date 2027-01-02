@@ -29,6 +29,39 @@ namespace QuickLook.Plugin.VideoPro
             }
         }
 
+        private const string SubtitleFontSizeKey = "SubtitleFontSize";
+        private const string SubtitleBottomMarginKey = "SubtitleBottomMargin";
+
+        /// <summary>External subtitle font size in pixels (14–48, default 22).</summary>
+        public static int SubtitleFontSize
+        {
+            get
+            {
+                try { return Math.Max(14, Math.Min(48, SettingHelper.Get(SubtitleFontSizeKey, 22, Domain))); }
+                catch { return 22; }
+            }
+        }
+
+        public static void SetSubtitleFontSize(int value)
+        {
+            try { SettingHelper.Set(SubtitleFontSizeKey, Math.Max(14, Math.Min(48, value)), Domain); } catch { }
+        }
+
+        /// <summary>External subtitle bottom margin in pixels (0–320, default 72).</summary>
+        public static int SubtitleBottomMargin
+        {
+            get
+            {
+                try { return Math.Max(0, Math.Min(320, SettingHelper.Get(SubtitleBottomMarginKey, 72, Domain))); }
+                catch { return 72; }
+            }
+        }
+
+        public static void SetSubtitleBottomMargin(int value)
+        {
+            try { SettingHelper.Set(SubtitleBottomMarginKey, Math.Max(0, Math.Min(320, value)), Domain); } catch { }
+        }
+
         private const string PlaybackRateKey = "PlaybackRate";
         private const string VolumeKey = "Volume";
 

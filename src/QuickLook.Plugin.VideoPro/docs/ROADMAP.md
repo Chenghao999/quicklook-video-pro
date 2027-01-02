@@ -46,7 +46,8 @@
 - [x] 360° spherical video `.insv` and `.lrv` proxy handled in Video Pro via WebView2 + Photo Sphere Viewer (migrated from Photo Pro)
 - [x] Next / previous video in the same folder (⏮/⏭ buttons, PageUp / PageDown)
 - [x] External subtitles rendered by our own styled overlay (font size 22, translucent dark bar, wrapped lines); embedded tracks still rendered by LibVLC
-- [ ] Subtitle vertical position / size / outline options
+- [x] Subtitle font size (Ctrl+`+`/`-`, 14–48 px) and vertical position (Alt+↑/↓, 0–320 px), remembered
+- [ ] Subtitle outline / colour options
 
 ## P3 — Polish, localisation and consistency
 

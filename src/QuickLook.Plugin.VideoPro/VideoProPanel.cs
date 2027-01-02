@@ -163,7 +163,7 @@ namespace QuickLook.Plugin.VideoPro
             _subtitleOverlay = new TextBlock
             {
                 Foreground = Brushes.White,
-                FontSize = 22,
+                FontSize = PluginSettings.SubtitleFontSize,
                 FontWeight = FontWeights.SemiBold,
                 TextAlignment = TextAlignment.Center,
                 TextWrapping = TextWrapping.Wrap,
@@ -176,7 +176,7 @@ namespace QuickLook.Plugin.VideoPro
                 Padding = new Thickness(14, 6, 14, 6),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Bottom,
-                Margin = new Thickness(24, 0, 24, 72),
+                Margin = new Thickness(24, 0, 24, PluginSettings.SubtitleBottomMargin),
                 MaxWidth = 1100,
                 Child = _subtitleOverlay,
                 IsHitTestVisible = false,
@@ -566,6 +566,20 @@ namespace QuickLook.Plugin.VideoPro
             PluginSettings.SetPlaybackRate(rate);
         }
 
+        private void AdjustSubtitleSize(int delta)
+        {
+            int size = Math.Max(14, Math.Min(48, (int)_subtitleOverlay.FontSize + delta));
+            _subtitleOverlay.FontSize = size;
+            PluginSettings.SetSubtitleFontSize(size);
+        }
+
+        private void AdjustSubtitleMargin(int delta)
+        {
+            double bottom = Math.Max(0, Math.Min(320, _subtitleBar.Margin.Bottom + delta));
+            _subtitleBar.Margin = new Thickness(_subtitleBar.Margin.Left, 0, _subtitleBar.Margin.Right, bottom);
+            PluginSettings.SetSubtitleBottomMargin((int)bottom);
+        }
+
         private void StepFrame(int direction)
         {
             if (_player == null) return;
@@ -823,11 +837,17 @@ namespace QuickLook.Plugin.VideoPro
                     e.Handled = true;
                     break;
                 case Key.Up:
-                    _volume.Value = Math.Min(100, _volume.Value + 5);
+                    if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
+                        AdjustSubtitleMargin(16);
+                    else
+                        _volume.Value = Math.Min(100, _volume.Value + 5);
                     e.Handled = true;
                     break;
                 case Key.Down:
-                    _volume.Value = Math.Max(0, _volume.Value - 5);
+                    if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
+                        AdjustSubtitleMargin(-16);
+                    else
+                        _volume.Value = Math.Max(0, _volume.Value - 5);
                     e.Handled = true;
                     break;
                 case Key.PageUp:
@@ -848,12 +868,18 @@ namespace QuickLook.Plugin.VideoPro
                     break;
                 case Key.OemPlus:
                 case Key.Add:
-                    ChangeSpeedIndex(1);
+                    if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
+                        AdjustSubtitleSize(2);
+                    else
+                        ChangeSpeedIndex(1);
                     e.Handled = true;
                     break;
                 case Key.OemMinus:
                 case Key.Subtract:
-                    ChangeSpeedIndex(-1);
+                    if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
+                        AdjustSubtitleSize(-2);
+                    else
+                        ChangeSpeedIndex(-1);
                     e.Handled = true;
                     break;
             }
